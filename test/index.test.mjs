@@ -182,4 +182,14 @@ describe("R2 delivery", () => {
     expect(env.HTML_ARTIFACTS.get).toHaveBeenCalledWith("legacy.html");
     await expect(response.text()).resolves.toBe("legacy");
   });
+  it("redirects normal links instead of proxying them", async () => {
+    const env = envWithKv();
+    env.LINKS.get.mockResolvedValue(JSON.stringify({ kind: "url", url: "https://example.com/page" }));
+
+    const response = await worker.fetch(new Request("https://short.example/abc123"), env);
+
+    expect(response.status).toBe(302);
+    expect(response.headers.get("location")).toBe("https://example.com/page");
+    expect(env.HTML_ARTIFACTS.get).not.toHaveBeenCalled();
+  });
 });

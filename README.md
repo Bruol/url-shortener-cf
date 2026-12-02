@@ -2,8 +2,7 @@
 
 A Cloudflare Workers URL shortener for `short.bruol.me`, backed by Workers KV.
 
-Short URLs are reverse proxied: the destination response is streamed through the
-Worker while the short URL remains in the browser's address bar. Presigned URLs
+Short URLs redirect (302) to their destination. Presigned URLs
 for the `html-plans` bucket are converted to object keys when the link is created,
 then served through the Worker's private R2 binding. The short link therefore does
 not stop working when the original presigned URL expires.

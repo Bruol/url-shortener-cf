@@ -1,5 +1,3 @@
-import { proxyDestination } from "./proxy";
-
 const SLUG_PATTERN = /^[a-zA-Z0-9_-]{3,32}$/;
 const RESERVED = new Set(["api", "favicon.ico", "robots.txt"]);
 const DEFAULT_EXPIRES_IN_SECONDS = 7 * 24 * 60 * 60;
@@ -205,7 +203,7 @@ export default {
       const link = decodeStoredLink(stored);
       if (link.kind === "r2") return serveR2Object(link.key, env);
       const legacyR2Key = r2ObjectKey(link.url, env.R2_S3_HOST);
-      return legacyR2Key ? serveR2Object(legacyR2Key, env) : proxyDestination(link.url);
+      return legacyR2Key ? serveR2Object(legacyR2Key, env) : Response.redirect(link.url, 302);
     }
     return new Response("Method not allowed", { status: 405, headers: { allow: "GET, POST" } });
   },

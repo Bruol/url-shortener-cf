@@ -192,4 +192,21 @@ describe("R2 delivery", () => {
     expect(response.headers.get("location")).toBe("https://example.com/page");
     expect(env.HTML_ARTIFACTS.get).not.toHaveBeenCalled();
   });
+  it("overwrites an existing custom alias", async () => {
+    const env = envWithKv();
+    env.LINKS.get.mockResolvedValue(JSON.stringify({ kind: "url", url: "https://old.example/" }));
+
+    const response = await worker.fetch(new Request("https://short.example/api/links", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ url: "https://new.example/", slug: "taken" }),
+    }), env);
+
+    expect(response.status).toBe(201);
+    expect(env.LINKS.put).toHaveBeenCalledWith(
+      "taken",
+      JSON.stringify({ kind: "url", url: "https://new.example/" }),
+      expect.anything(),
+    );
+  });
 });

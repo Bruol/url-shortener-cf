@@ -140,9 +140,8 @@ async function createLink(request: Request, env: Env): Promise<Response> {
   }
 
   let slug = requestedSlug;
-  if (slug) {
-    if (await env.LINKS.get(slug)) return json({ error: "That alias is already taken." }, 409);
-  } else {
+  // A custom alias that already exists is overwritten with the new destination.
+  if (!slug) {
     for (let attempt = 0; attempt < 5; attempt++) {
       const candidate = randomSlug();
       if (!(await env.LINKS.get(candidate))) {

@@ -169,9 +169,12 @@ export default {
     const url = new URL(request.url);
     // Cloudflare sets this header; do not trust client-supplied forwarding headers.
     const key = request.headers.get("CF-Connecting-IP") ?? "unknown";
+    // One shared bucket caps the whole shortener, whoever is calling it.
+    const globalLimit = await env.GLOBAL_RATE_LIMITER.limit({ key: "global" });
     const requestLimit = await env.REQUEST_RATE_LIMITER.limit({ key });
     const isLinkCreation = request.method === "POST" && url.pathname === "/api/links";
     if (
+      !globalLimit.success ||
       !requestLimit.success ||
       (isLinkCreation && !(await env.LINK_RATE_LIMITER.limit({ key })).success)
     ) {

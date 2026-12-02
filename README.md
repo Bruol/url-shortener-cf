@@ -40,7 +40,8 @@ URL. Other destinations can still expire independently.
 
 Requests are limited per client IP using Cloudflare Workers rate-limit bindings:
 120 requests per 60 seconds across all routes, and 10 `POST /api/links` attempts
-per 60 seconds. Invalid creation attempts also count. Excess requests receive a
+per 60 seconds. On top of that, the whole shortener allows at most 100 requests
+per 60 seconds from all clients combined. Invalid creation attempts also count. Excess requests receive a
 JSON error with status `429`, `Retry-After: 60`, and `Cache-Control: no-store`.
 The web UI displays the error automatically.
 

@@ -11,6 +11,7 @@ function envWithKv() {
       get: vi.fn().mockResolvedValue(null),
     },
     R2_S3_HOST: "account.r2.cloudflarestorage.com",
+    GLOBAL_RATE_LIMITER: { limit: vi.fn().mockResolvedValue({ success: true }) },
     REQUEST_RATE_LIMITER: { limit: vi.fn().mockResolvedValue({ success: true }) },
     LINK_RATE_LIMITER: { limit: vi.fn().mockResolvedValue({ success: true }) },
   };
@@ -208,5 +209,15 @@ describe("R2 delivery", () => {
       JSON.stringify({ kind: "url", url: "https://new.example/" }),
       expect.anything(),
     );
+  });
+  it("rejects every request once the global limit is hit", async () => {
+    const env = envWithKv();
+    env.GLOBAL_RATE_LIMITER.limit.mockResolvedValue({ success: false });
+
+    const response = await worker.fetch(new Request("https://short.example/abc123"), env);
+
+    expect(response.status).toBe(429);
+    expect(env.GLOBAL_RATE_LIMITER.limit).toHaveBeenCalledWith({ key: "global" });
+    expect(env.LINKS.get).not.toHaveBeenCalled();
   });
 });
